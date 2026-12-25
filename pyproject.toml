@@ -3,7 +3,7 @@ name = "shoppulse"
 version = "0.1.0"
 description = "End-to-end e-commerce data platform: Operational App -> Incremental ELT -> Medallion Lakehouse -> Star Schema -> BI"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.11,<3.14"
 dependencies = [
     "python-dotenv>=1.0.1",
     "fastapi>=0.115.0",
