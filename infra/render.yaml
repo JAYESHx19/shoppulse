@@ -3,7 +3,7 @@ services:
     name: shoppulse-api
     runtime: python
     plan: free
-    buildCommand: pip install -e . && alembic upgrade head && python -m app.seed
+    buildCommand: pip install -r app/requirements.txt && alembic upgrade head && python -m app.seed
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:
