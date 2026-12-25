@@ -33,6 +33,9 @@ dev = [
     "pyyaml>=6.0.1",
 ]
 
+[tool.poetry]
+package-mode = false
+
 [tool.setuptools.packages.find]
 include = ["app*", "simulator*", "pipeline*", "dashboard*"]
 
