@@ -1,0 +1,37 @@
+# Declarative SodaCL-style data quality checks for ShopPulse Gold & Silver tables
+checks:
+  - name: gold_orders_not_empty
+    table: gold.fct_orders
+    type: row_count_gt
+    threshold: 0
+
+  - name: gold_events_not_empty
+    table: gold.fct_events
+    type: row_count_gt
+    threshold: 0
+
+  - name: gold_orders_no_null_id
+    table: gold.fct_orders
+    column: order_id
+    type: missing_count_eq
+    threshold: 0
+
+  - name: gold_events_no_duplicate_uuid
+    table: gold.fct_events
+    column: event_uuid
+    type: duplicate_count_eq
+    threshold: 0
+
+  - name: gold_orders_valid_status
+    table: gold.fct_orders
+    column: order_status
+    type: accepted_values
+    values: ["pending", "paid", "failed", "cancelled"]
+
+  - name: gold_funnel_rates_in_bounds
+    table: gold.fct_funnel_daily
+    type: custom_sql_zero_rows
+    sql: >
+      SELECT COUNT(*) FROM gold.fct_funnel_daily
+      WHERE conversion_rate_pct < 0 OR conversion_rate_pct > 100
+         OR cart_abandonment_pct < 0 OR cart_abandonment_pct > 100

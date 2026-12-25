@@ -1,0 +1,74 @@
+name: Deploy App & Publish dbt Docs
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy-render-app:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render Deploy Hook (if configured)
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -n "$RENDER_DEPLOY_HOOK_URL" ]; then
+            curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"
+            echo "Triggered Render deployment."
+          else
+            echo "RENDER_DEPLOY_HOOK_URL not set; skipping hook (Render auto-deploys via infra/render.yaml)."
+          fi
+
+  publish-dbt-docs:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      DO_NOT_TRACK: "1"
+      DATABASE_URL: sqlite:///./data/shoppulse_oltp.db
+      LAKE_BACKEND: local
+      LOCAL_LAKE_PATH: ./data/lake/bronze
+      DUCKDB_PATH: ./data/shoppulse.duckdb
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -e .
+
+      - name: Build sample warehouse and generate dbt docs
+        run: |
+          alembic upgrade head
+          python -m simulator.generate_events --users 10 --days 3 --rate 10 --seed 42
+          python -m pipeline.extract.bronze_extract
+          dbt build --project-dir dbt --profiles-dir dbt
+          dbt docs generate --project-dir dbt --profiles-dir dbt
+          mkdir -p gh-pages-dist
+          cp dbt/target/index.html dbt/target/manifest.json dbt/target/catalog.json gh-pages-dist/
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: gh-pages-dist
+
+      - name: Deploy dbt docs to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

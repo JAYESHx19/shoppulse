@@ -1,0 +1,11 @@
+shoppulse:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('DUCKDB_PATH', 'data/shoppulse.duckdb') }}"
+      threads: 4
+    motherduck:
+      type: duckdb
+      path: "md:shoppulse?motherduck_token={{ env_var('MOTHERDUCK_TOKEN') }}"
+      threads: 4

@@ -1,0 +1,106 @@
+version: 2
+
+models:
+  - name: dim_customer
+    description: "SCD Type 2 customer dimension built from snap_customers (PII masked)."
+    columns:
+      - name: customer_sk
+        tests: [unique, not_null]
+      - name: user_id
+        tests: [not_null]
+
+  - name: dim_category
+    description: "Product category dimension."
+    columns:
+      - name: category_id
+        tests: [unique, not_null]
+
+  - name: dim_product
+    description: "Product dimension enriched with category attributes."
+    columns:
+      - name: product_id
+        tests: [unique, not_null]
+      - name: category_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_category')
+              field: category_id
+
+  - name: dim_date
+    description: "Calendar date dimension (2024-2027)."
+    columns:
+      - name: date_day
+        tests: [unique, not_null]
+
+  - name: dim_payment_method
+    description: "Payment method dimension."
+    columns:
+      - name: payment_method_sk
+        tests: [unique, not_null]
+      - name: payment_method
+        tests:
+          - unique
+          - not_null
+          - accepted_values:
+              values: ['card', 'upi', 'paypal', 'wallet']
+
+  - name: fct_orders
+    description: "Order fact table at order grain."
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: order_date
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_day
+
+  - name: fct_order_items
+    description: "Order line-item fact table."
+    columns:
+      - name: order_item_id
+        tests: [unique, not_null]
+      - name: order_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('fct_orders')
+              field: order_id
+      - name: product_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_product')
+              field: product_id
+
+  - name: fct_events
+    description: "Deduplicated clickstream event fact table."
+    columns:
+      - name: event_uuid
+        tests: [unique, not_null]
+
+  - name: fct_funnel_daily
+    description: "Daily e-commerce conversion funnel and cart abandonment metrics."
+    columns:
+      - name: funnel_date
+        tests: [unique, not_null]
+
+  - name: mart_category_revenue
+    description: "Revenue, units sold, paid orders, and AOV by product category."
+    columns:
+      - name: category_id
+        tests: [unique, not_null]
+
+  - name: mart_top_wishlisted
+    description: "Top wishlisted products with paid order conversion counts."
+    columns:
+      - name: product_id
+        tests: [unique, not_null]
+
+  - name: mart_customer_cohorts
+    description: "Monthly customer cohorts with 30/60/90-day retention metrics."
+    columns:
+      - name: cohort_month
+        tests: [unique, not_null]

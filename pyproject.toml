@@ -1,0 +1,52 @@
+[project]
+name = "shoppulse"
+version = "0.1.0"
+description = "End-to-end e-commerce data platform: Operational App -> Incremental ELT -> Medallion Lakehouse -> Star Schema -> BI"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "python-dotenv>=1.0.1",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "sqlalchemy>=2.0.30",
+    "alembic>=1.13.0",
+    "psycopg[binary]>=3.2.0",
+    "pydantic>=2.7.0",
+    "faker>=25.0.0",
+    "dlt[parquet]>=1.0.0",
+    "tenacity>=8.2.0",
+    "dbt-core>=1.8.0",
+    "dbt-duckdb>=1.8.0",
+    "dagster>=1.8.0",
+    "streamlit>=1.38.0",
+    "plotly>=5.22.0",
+    "pandas>=2.2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "httpx>=0.27.0",
+    "ruff>=0.4.0",
+    "black>=24.4.0",
+    "pre-commit>=3.7.0",
+    "pyyaml>=6.0.1",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*", "simulator*", "pipeline*", "dashboard*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "app/tests", "simulator/tests", "pipeline/tests", "dashboard/tests"]
+pythonpath = ["."]

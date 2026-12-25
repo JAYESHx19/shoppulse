@@ -1,0 +1,47 @@
+name: CI Pipeline
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  lint-test-dbt:
+    runs-on: ubuntu-latest
+    env:
+      DO_NOT_TRACK: "1"
+      DATABASE_URL: sqlite:///./data/shoppulse_oltp.db
+      LAKE_BACKEND: local
+      LOCAL_LAKE_PATH: ./data/lake/bronze
+      DUCKDB_PATH: ./data/shoppulse.duckdb
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -e ".[dev]"
+
+      - name: Lint with ruff and black
+        run: |
+          ruff check .
+          black --check .
+
+      - name: Run unit & integration tests
+        run: pytest -v
+
+      - name: Smoke test end-to-end ELT + dbt build on small sample
+        run: |
+          alembic upgrade head
+          python -m simulator.generate_events --users 10 --days 3 --rate 10 --seed 42
+          python -m pipeline.extract.bronze_extract
+          dbt build --project-dir dbt --profiles-dir dbt
+          python -m pipeline.quality.checks
+          python -m pipeline.publish

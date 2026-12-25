@@ -1,0 +1,87 @@
+version: 2
+
+models:
+  - name: slv_users
+    description: "Cleaned, deduplicated users with SHA-256 masked email PII."
+    columns:
+      - name: user_id
+        tests: [unique, not_null]
+      - name: email_hash
+        tests: [unique, not_null]
+
+  - name: slv_categories
+    description: "Cleaned product categories."
+    columns:
+      - name: category_id
+        tests: [unique, not_null]
+
+  - name: slv_products
+    description: "Cleaned product catalog with USD pricing."
+    columns:
+      - name: product_id
+        tests: [unique, not_null]
+      - name: category_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('slv_categories')
+              field: category_id
+
+  - name: slv_wishlists
+    description: "Cleaned user wishlist entries."
+    columns:
+      - name: wishlist_id
+        tests: [unique, not_null]
+
+  - name: slv_carts
+    description: "Cleaned shopping cart sessions."
+    columns:
+      - name: cart_id
+        tests: [unique, not_null]
+      - name: cart_status
+        tests:
+          - accepted_values:
+              values: ['active', 'converted', 'abandoned']
+
+  - name: slv_cart_items
+    description: "Cleaned cart line items."
+    columns:
+      - name: cart_item_id
+        tests: [unique, not_null]
+
+  - name: slv_orders
+    description: "Incremental, deduplicated orders with standardized USD totals."
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: order_status
+        tests:
+          - accepted_values:
+              values: ['pending', 'paid', 'failed', 'cancelled']
+
+  - name: slv_order_items
+    description: "Cleaned order line items."
+    columns:
+      - name: order_item_id
+        tests: [unique, not_null]
+
+  - name: slv_payments
+    description: "Cleaned payment transactions."
+    columns:
+      - name: payment_id
+        tests: [unique, not_null]
+      - name: payment_status
+        tests:
+          - accepted_values:
+              values: ['success', 'failed']
+
+  - name: slv_events
+    description: "Incremental, deduplicated clickstream events with anonymous & late-arrival flags."
+    columns:
+      - name: event_uuid
+        tests: [unique, not_null]
+      - name: event_type
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['product_view', 'wishlist_add', 'cart_add', 'checkout_start', 'payment_success', 'payment_failed']

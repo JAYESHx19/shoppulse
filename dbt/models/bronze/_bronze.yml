@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: brz_users
+    description: "Raw Bronze view over Parquet files for OLTP users."
+  - name: brz_categories
+    description: "Raw Bronze view over Parquet files for OLTP categories."
+  - name: brz_products
+    description: "Raw Bronze view over Parquet files for OLTP products."
+  - name: brz_wishlists
+    description: "Raw Bronze view over Parquet files for OLTP wishlists."
+  - name: brz_carts
+    description: "Raw Bronze view over Parquet files for OLTP carts."
+  - name: brz_cart_items
+    description: "Raw Bronze view over Parquet files for OLTP cart_items."
+  - name: brz_orders
+    description: "Raw Bronze view over Parquet files for OLTP orders."
+  - name: brz_order_items
+    description: "Raw Bronze view over Parquet files for OLTP order_items."
+  - name: brz_payments
+    description: "Raw Bronze view over Parquet files for OLTP payments."
+  - name: brz_events
+    description: "Raw Bronze view over Parquet files for OLTP clickstream events (includes intentional dirty rows)."
