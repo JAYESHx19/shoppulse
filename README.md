@@ -4,6 +4,12 @@
 
 ShopPulse is a production-style, **$0-cost**, zero-Docker data engineering platform that captures e-commerce storefront activity, extracts incremental changes into a Parquet Bronze lake, transforms data through Bronze → Silver → Gold with **dbt** (including SCD Type 2 snapshots), enforces 72+ automated quality & reconciliation checks, orchestrates daily runs with **Dagster** + **GitHub Actions**, and serves a 5-page **Streamlit** BI dashboard.
 
+## Live Deployments ($0 Cloud Stack)
+
+- **BI Dashboard (Streamlit Community Cloud):** https://shoppulse-7v4rg6samvtcyv6fdmtghy.streamlit.app/
+- **Storefront API Docs (Render):** https://shoppulse-3.onrender.com/docs
+- **dbt Docs & Lineage (GitHub Pages):** https://jayeshx19.github.io/shoppulse/
+
 ---
 
 ## Architecture
