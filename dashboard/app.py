@@ -3,12 +3,19 @@
 from __future__ import annotations
 
 import os
+import sys
+from pathlib import Path
 
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from dashboard.data import (
+# Ensure repo root is on sys.path when launched from Streamlit Community Cloud
+_ROOT = str(Path(__file__).resolve().parent.parent)
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+
+from dashboard.data import (  # noqa: E402
     fetch_category_revenue,
     fetch_customer_cohorts,
     fetch_daily_funnel,
